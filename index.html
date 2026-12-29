@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ERFAN OS — Personal Command Center</title>
+  <meta name="theme-color" content="#0E0E16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0E0E16;
+      --bg-sec: #171722;
+      --bg-card: #1C1C2A;
+      --border: rgba(255,255,255,0.08);
+      --text: #F5F3FA;
+      --text-sec: #A5A1B2;
+      --purple: #A78BFA;
+      --pink: #F0A6CA;
+      --green: #A3D9B1;
+      --danger: #F87171;
+      --warn: #FBBF24;
+      --radius: 16px;
+      --shadow: 0 8px 30px rgba(0,0,0,0.35);
+    }
+    [data-theme="light"] {
+      --bg: #F4F3F8;
+      --bg-sec: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --border: rgba(14,14,22,0.09);
+      --text: #171722;
+      --text-sec: #615E6E;
+      --shadow: 0 8px 24px rgba(14,14,22,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; transition: background .25s, color .25s; overflow-x: hidden; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .app { display: flex; width: 100%; min-height: 100vh; }
+    /* Sidebar */
+    .sidebar {
+      width: 250px; background: var(--bg-sec); border-left: 1px solid var(--border);
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50; transition: transform .25s ease;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 8px 10px 20px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, var(--purple), var(--pink)); display: grid; place-items: center; font-weight: 800; color: #0E0E16; font-size: 18px; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: .5px; }
+    .brand small { display: block; font-size: 11px; color: var(--text-sec); }
+    .nav-btn {
+      display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 12px;
+      color: var(--text-sec); font-size: 14px; font-weight: 500; transition: .2s; text-align: right; width: 100%;
+    }
+    .nav-btn:hover { background: rgba(167,139,250,0.09); color: var(--text); }
+    .nav-btn.active { background: rgba(167,139,250,0.16); color: var(--purple); font-weight: 700; }
+    .sidebar-footer { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    /* Main */
+    .main { flex: 1; margin-right: 250px; padding: 24px 28px 90px; max-width: 1280px; width: 100%; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-title { font-size: 22px; font-weight: 800; }
+    .live-clock { font-size: 13px; color: var(--text-sec); background: var(--bg-card); padding: 8px 14px; border-radius: 99px; border: 1px solid var(--border); }
+    /* Cards & Grids */
+    .grid { display: grid; gap: 16px; }
+    .g-4 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+    .g-3 { grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+    .g-2 { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+    .card h3 { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+    .stat-val { font-size: 26px; font-weight: 800; margin: 6px 0; }
+    .stat-label { font-size: 12px; color: var(--text-sec); }
+    .badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; background: rgba(167,139,250,0.16); color: var(--purple); }
+    .badge.green { background: rgba(163,217,177,0.16); color: var(--green); }
+    .badge.pink { background: rgba(240,166,202,0.16); color: var(--pink); }
+    .badge.red { background: rgba(248,113,113,0.16); color: var(--danger); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; transition: .2s; }
+    .btn-primary { background: var(--purple); color: #0E0E16; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-sec { background: var(--bg-sec); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: rgba(248,113,113,0.15); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg-sec); border: 1px solid var(--border); border-radius: 11px;
+      padding: 10px 12px; font-size: 13px; outline: none; transition: border .2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--purple); }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 12px; background: var(--bg-sec); border: 1px solid var(--border); margin-bottom: 8px; }
+    .progress-bar { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--pink)); border-radius: 99px; transition: width .3s; }
+    .timer-display { font-size: 56px; font-weight: 800; text-align: center; letter-spacing: 2px; margin: 16px 0; color: var(--purple); font-variant-numeric: tabular-nums; }
+    .section { display: none; animation: fadeIn .2s ease; }
+    .section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .empty { text-align: center; padding: 28px 16px; color: var(--text-sec); font-size: 13px; }
+    .toast { position: fixed; bottom: 24px; left: 24px; background: var(--bg-card); border: 1px solid var(--purple); color: var(--text); padding: 12px 18px; border-radius: 12px; box-shadow: var(--shadow); z-index: 200; font-size: 13px; display: none; }
+    .toast.show { display: block; animation: fadeIn .2s ease; }
+    /* Mobile nav */
+    .mobile-menu-btn { display: none; padding: 8px 12px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); }
+    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-sec); border-top: 1px solid var(--border); padding: 8px 6px; justify-content: space-around; z-index: 60; }
+    .bottom-nav button { font-size: 11px; color: var(--text-sec); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .bottom-nav button.active { color: var(--purple); font-weight: 700; }
+    @media (max-width: 860px) {
+      .sidebar { transform: translateX(100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main { margin-right: 0; padding: 16px 14px 86px; }
+      .mobile-menu-btn { display: inline-flex; }
+      .bottom-nav { display: flex; }
+      .g-2 { grid-template-columns: 1fr; }
+    }
+    .kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+    .kanban-col { background: var(--bg-sec); border: 1px solid var(--border); border-radius: 14px; padding: 12px; min-height: 220px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day { background: var(--bg-sec); border: 1px solid var(--border); border-radius: 10px; min-height: 70px; padding: 6px; font-size: 12px; }
+    .cal-day.today { border-color: var(--purple); }
+    .note-pin { border-color: var(--pink) !important; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">E</div>
+      <div>
+        <h1>ERFAN OS</h1>
+        <small>Personal Command Center</small>
+      </div>
+    </div>
+    <button class="nav-btn active" data-tab="dashboard">🏠 داشبورد اصلی</button>
+    <button class="nav-btn" data-tab="tasks">✅ مدیریت وظایف</button>
+    <button class="nav-btn" data-tab="projects">🚀 پروژه‌ها</button>
+    <button class="nav-btn" data-tab="study">📚 مطالعه و تمرکز</button>
+    <button class="nav-btn" data-tab="habits">🔥 عادت‌ها و اهداف</button>
+    <button class="nav-btn" data-tab="notes">📝 یادداشت‌ها</button>
+    <button class="nav-btn" data-tab="calendar">📅 تقویم</button>
+    <button class="nav-btn" data-tab="finance">💰 مدیریت مالی</button>
+    <button class="nav-btn" data-tab="settings">⚙️ تنظیمات و بکاپ</button>
+    <div class="sidebar-footer">
+      <button class="btn btn-sec btn-sm" style="flex:1" onclick="toggleTheme()">🌓 تغییر تم</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="mobile-menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <div class="page-title" id="pageTitle">داشبورد اصلی</div>
+      </div>
+      <div class="live-clock" id="liveClock">در حال بارگذاری...</div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="section active">
+      <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 style="font-size:20px;font-weight:800">خوش آمدی عرفان 👋</h2>
+          <p style="font-size:13px;color:var(--text-sec);margin-top:4px">مرکز فرماندهی شخصی تو آماده است — امروز را با تمرکز شروع کن.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" onclick="switchTab('study')">شروع پومودورو</button>
+          <button class="btn btn-sec btn-sm" onclick="switchTab('tasks')">+ وظیفه جدید</button>
+        </div>
+      </div>
+
+      <div class="grid g-4" style="margin-bottom:16px">
+        <div class="card"><div class="stat-label">وظایف انجام‌شده</div><div class="stat-val" id="d-tasksDone">0 / 0</div><div class="progress-bar"><div class="progress-fill" id="d-tasksBar" style="width:0%"></div></div></div>
+        <div class="card"><div class="stat-label">پروژه‌های فعال</div><div class="stat-val" id="d-projects">0</div><span class="badge">در حال اجرا</span></div>
+        <div class="card"><div class="stat-label">مطالعه امروز (دقیقه)</div><div class="stat-val" id="d-study">0</div><span class="badge green">جلسات ثبت‌شده</span></div>
+        <div class="card"><div class="stat-label">موجودی مالی (تومان)</div><div class="stat-val" id="d-balance">0</div><span class="badge pink">محاسبه دقیق</span></div>
+      </div>
+
+      <div class="grid g-2">
+        <div class="card"><h3>برنامه و وظایف فوری <button class="btn btn-sec btn-sm" onclick="switchTab('tasks')">مشاهده همه</button></h3><div id="d-urgentTasks"></div></div>
+        <div class="card"><h3>عادت‌های امروز <button class="btn btn-sec btn-sm" onclick="switchTab('habits')">مدیریت</button></h3><div id="d-habitsList"></div></div>
+        <div class="card"><h3>یادداشت‌های سنجاق‌شده <button class="btn btn-sec btn-sm" onclick="switchTab('notes')">دفترچه</button></h3><div id="d-pinnedNotes"></div></div>
+        <div class="card"><h3>فعالیت‌های اخیر</h3><div id="d-activity"></div></div>
+      </div>
+    </section>
+
+    <!-- TASKS -->
+    <section id="tab-tasks" class="section">
+      <div class="card" style="margin-bottom:16px">
+        <h3>افزودن وظیفه جدید</h3>
+        <div class="form-row">
+          <input id="t-title" placeholder="عنوان وظیفه..." />
+          <input id="t-cat" placeholder="دسته‌بندی (مثلاً درسی، شخصی)" />
+          <select id="t-prio"><option value="high">اولویت بالا</option><option value="med" selected>اولویت متوسط</option><option value="low">اولویت کم</option></select>
+          <input id="t-date" type="date" />
+          <button class="btn btn-primary" onclick="addTask()">+ افزودن</button>
+        </div>
+      </div>
+      <div class="kanban">
+        <div class="kanban-col"><h3 style="margin-bottom:10px;font-size:14px">📌 در انتظار (To Do)</h3><div id="k-todo"></div></div>
+        <div class="kanban-col"><h3 style="margin-bottom:10px;font-size:14px">⚡ در حال انجام (In Progress)</h3><div id="k-prog"></div></div>
+        <div class="kanban-col"><h3 style="margin-bottom:10px;font-size:14px">✅ تکمیل‌شده (Completed)</h3><div id="k-done"></div></div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="tab-projects" class="section">
+      <div class="card" style="margin-bottom:16px">
+        <h3>پروژه جدید</h3>
+        <div class="form-row">
+          <input id="p-title" placeholder="نام پروژه..." />
+          <input id="p-desc" placeholder="توضیحات کوتاه..." />
+          <input id="p-progress" type="number" min="0" max="100" value="0" placeholder="درصد پیشرفت" />
+          <button class="btn btn-primary" onclick="addProject()">+ ایجاد پروژه</button>
+        </div>
+      </div>
+      <div class="grid g-3" id="projectsList"></div>
+    </section>
+
+    <!-- STUDY & FOCUS -->
+    <section id="tab-study" class="section">
+      <div class="grid g-2">
+        <div class="card" style="text-align:center">
+          <h3 style="justify-content:center">⏱️ تایمر تمرکز (Pomodoro)</h3>
+          <div style="display:flex;justify-content:center;gap:8px;margin-top:8px">
+            <button class="btn btn-sec btn-sm" onclick="setTimerPreset(25)">۲۵ دقیقه</button>
+            <button class="btn btn-sec btn-sm" onclick="setTimerPreset(50)">۵۰ دقیقه</button>
+            <button class="btn btn-sec btn-sm" onclick="setTimerPreset(5)">استراحت ۵</button>
+          </div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div style="display:flex;justify-content:center;gap:10px">
+            <button class="btn btn-primary" id="timerStartBtn" onclick="toggleTimer()">شروع</button>
+            <button class="btn btn-sec" onclick="resetTimer()">ریست</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-sec);margin-top:12px">تعداد پارت‌های تکمیل‌شده امروز: <strong id="pomoCount">0</strong></p>
+        </div>
+        <div class="card">
+          <h3>ثبت جلسه مطالعه</h3>
+          <div class="form-row">
+            <input id="s-subject" placeholder="نام درس / مبحث..." />
+            <select id="s-type"><option value="تخصصی">تخصصی</option><option value="عمومی">عمومی</option></select>
+            <input id="s-mins" type="number" placeholder="مدت (دقیقه)" value="45" />
+            <button class="btn btn-primary" onclick="addStudySession()">+ ثبت جلسه</button>
+          </div>
+          <div id="studyList" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HABITS & GOALS -->
+    <section id="tab-habits" class="section">
+      <div class="grid g-2">
+        <div class="card">
+          <h3>🔥 عادت‌های روزانه</h3>
+          <div class="form-row">
+            <input id="h-title" placeholder="نام عادت جدید..." />
+            <button class="btn btn-primary" onclick="addHabit()">+ افزودن</button>
+          </div>
+          <div id="habitsList"></div>
+        </div>
+        <div class="card">
+          <h3>🎯 اهداف کوتاه‌مدت و بلندمدت</h3>
+          <div class="form-row">
+            <input id="g-title" placeholder="عنوان هدف..." />
+            <select id="g-type"><option value="کوتاه‌مدت">کوتاه‌مدت</option><option value="بلندمدت">بلندمدت</option></select>
+            <input id="g-progress" type="number" min="0" max="100" value="0" placeholder="درصد" />
+            <button class="btn btn-primary" onclick="addGoal()">+ افزودن</button>
+          </div>
+          <div id="goalsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section id="tab-notes" class="section">
+      <div class="card" style="margin-bottom:16px">
+        <h3>یادداشت جدید</h3>
+        <div class="form-row"><input id="n-title" placeholder="عنوان یادداشت..." /><input id="n-cat" placeholder="دسته‌بندی..." /></div>
+        <textarea id="n-body" rows="3" placeholder="متن یادداشت..." style="margin-bottom:10px"></textarea>
+        <button class="btn btn-primary" onclick="addNote()">+ ذخیره یادداشت</button>
+      </div>
+      <div class="grid g-3" id="notesList"></div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section id="tab-calendar" class="section">
+      <div class="card" style="margin-bottom:16px">
+        <h3>ثبت رویداد در تقویم</h3>
+        <div class="form-row">
+          <input id="e-title" placeholder="عنوان رویداد..." />
+          <input id="e-date" type="date" />
+          <input id="e-time" type="time" />
+          <button class="btn btn-primary" onclick="addEvent()">+ ثبت رویداد</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>رویدادهای ثبت‌شده</h3>
+        <div id="eventsList"></div>
+      </div>
+    </section>
+
+    <!-- FINANCE -->
+    <section id="tab-finance" class="section">
+      <div class="grid g-3" style="margin-bottom:16px">
+        <div class="card"><div class="stat-label">کل درآمد</div><div class="stat-val" style="color:var(--green)" id="f-income">0</div></div>
+        <div class="card"><div class="stat-label">کل هزینه</div><div class="stat-val" style="color:var(--danger)" id="f-expense">0</div></div>
+        <div class="card"><div class="stat-label">موجودی نهایی</div><div class="stat-val" id="f-net">0</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>ثبت تراکنش جدید</h3>
+        <div class="form-row">
+          <input id="f-title" placeholder="شرح تراکنش..." />
+          <input id="f-amount" type="number" placeholder="مبلغ (تومان)" />
+          <select id="f-type"><option value="income">درآمد</option><option value="expense">هزینه</option></select>
+          <input id="f-cat" placeholder="دسته‌بندی..." />
+          <button class="btn btn-primary" onclick="addTx()">+ ثبت</button>
+        </div>
+      </div>
+      <div class="card"><h3>تاریخچه تراکنش‌ها</h3><div id="txList"></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="section">
+      <div class="grid g-2">
+        <div class="card">
+          <h3>💾 پشتیبان‌گیری و بازیابی (Backup & Restore)</h3>
+          <p style="font-size:13px;color:var(--text-sec);margin-bottom:14px">تمام اطلاعات شما روی دستگاه خودتان ذخیره می‌شود. می‌توانید فایل JSON پشتیبان بگیرید یا بازیابی کنید.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+            <button class="btn btn-primary" onclick="exportBackup()">⬇️ دانلود فایل پشتیبان (JSON)</button>
+            <label class="btn btn-sec" style="cursor:pointer">⬆️ بازیابی از JSON<input type="file" accept=".json" style="display:none" onchange="importBackup(event)" /></label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-sec btn-sm" onclick="loadDemoData()">✨ بارگذاری داده نمونه</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑 پاک کردن همه داده‌ها</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>📱 وضعیت اپلیکیشن (PWA)</h3>
+          <p style="font-size:13px;color:var(--text-sec);line-height:1.8">
+            این پروژه مجهز به <strong>manifest.webmanifest</strong> و <strong>sw.js</strong> است و پس از قرار گرفتن روی GitHub Pages یا هر هاست HTTPS، به‌صورت کامل روی Android و iOS نصب شده و آفلاین اجرا می‌شود.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" data-tab="dashboard">🏠<span>داشبورد</span></button>
+  <button data-tab="tasks">✅<span>وظایف</span></button>
+  <button data-tab="study">📚<span>مطالعه</span></button>
+  <button data-tab="notes">📝<span>یادداشت</span></button>
+  <button data-tab="settings">⚙️<span>تنظیمات</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'erfan_os_state_v1';
+const defaultState = {
+  theme: 'dark',
+  tasks: [],
+  projects: [],
+  study: [],
+  habits: [],
+  goals: [],
+  notes: [],
+  events: [],
+  txs: [],
+  pomoCount: 0,
+  activity: []
+};
+
+let state = loadState();
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+  } catch { return structuredClone(defaultState); }
+}
+function saveState() {
+  localStorage.setItem(KEY, JSON.stringify(state));
+  renderAll();
+}
+function logAct(msg) {
+  state.activity.unshift({ msg, time: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) });
+  state.activity = state.activity.slice(0, 12);
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+// Theme
+document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  saveState();
+}
+
+// Navigation
+const titles = {
+  dashboard: 'داشبورد اصلی', tasks: 'مدیریت وظایف', projects: 'پروژه‌ها',
+  study: 'مطالعه و تمرکز', habits: 'عادت‌ها و اهداف', notes: 'دفتر یادداشت',
+  calendar: 'تقویم و برنامه‌ریزی', finance: 'مدیریت مالی', settings: 'تنظیمات و بکاپ'
+};
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.getElementById('pageTitle').textContent = titles[tab] || tab;
+  document.getElementById('sidebar').classList.remove('open');
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+// Clock
+function updateClock() {
+  const now = new Date();
+  const date = now.toLocaleDateString('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const time = now.toLocaleTimeString('fa-IR');
+  document.getElementById('liveClock').textContent = `${date} — ${time}`;
+}
+setInterval(updateClock, 1000); updateClock();
+
+// TASKS
+function addTask() {
+  const title = document.getElementById('t-title').value.trim();
+  if (!title) return toast('عنوان وظیفه را وارد کنید');
+  state.tasks.unshift({
+    id: Date.now(), title,
+    cat: document.getElementById('t-cat').value.trim() || 'عمومی',
+    prio: document.getElementById('t-prio').value,
+    date: document.getElementById('t-date').value || todayStr(),
+    status: 'todo'
+  });
+  document.getElementById('t-title').value = '';
+  logAct('وظیفه جدید: ' + title); toast('وظیفه اضافه شد'); saveState();
+}
+function moveTask(id, status) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) { t.status = status; logAct('تغییر وضعیت وظیفه: ' + t.title); saveState(); }
+}
+function delTask(id) {
+  if (!confirm('حذف این وظیفه؟')) return;
+  state.tasks = state.tasks.filter(x => x.id !== id); saveState();
+}
+
+// PROJECTS
+function addProject() {
+  const title = document.getElementById('p-title').value.trim();
+  if (!title) return toast('نام پروژه الزامی است');
+  state.projects.unshift({
+    id: Date.now(), title,
+    desc: document.getElementById('p-desc').value.trim(),
+    progress: Math.min(100, Math.max(0, Number(document.getElementById('p-progress').value) || 0))
+  });
+  document.getElementById('p-title').value = ''; document.getElementById('p-desc').value = '';
+  logAct('پروژه جدید: ' + title); toast('پروژه ایجاد شد'); saveState();
+}
+function delProject(id) {
+  if (!confirm('حذف این پروژه؟')) return;
+  state.projects = state.projects.filter(x => x.id !== id); saveState();
+}
+
+// STUDY & TIMER
+let timerSecs = 25 * 60, timerRunning = false, timerIv = null, currentPreset = 25;
+function fmtTimer(s) {
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function setTimerPreset(mins) {
+  clearInterval(timerIv); timerRunning = false;
+  currentPreset = mins; timerSecs = mins * 60;
+  document.getElementById('timerDisplay').textContent = fmtTimer(timerSecs);
+  document.getElementById('timerStartBtn').textContent = 'شروع';
+}
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerIv); timerRunning = false;
+    document.getElementById('timerStartBtn').textContent = 'ادامه';
+  } else {
+    timerRunning = true;
+    document.getElementById('timerStartBtn').textContent = 'توقف';
+    timerIv = setInterval(() => {
+      timerSecs--;
+      document.getElementById('timerDisplay').textContent = fmtTimer(timerSecs);
+      if (timerSecs <= 0) {
+        clearInterval(timerIv); timerRunning = false;
+        document.getElementById('timerStartBtn').textContent = 'شروع';
+        state.pomoCount = (state.pomoCount || 0) + 1;
+        state.study.unshift({ id: Date.now(), subject: 'جلسه پومودورو', type: 'تخصصی', mins: currentPreset, date: todayStr() });
+        logAct('تکمیل یک پارت تمرکز (' + currentPreset + ' دقیقه)');
+        toast('آفرین! یک پارت تمرکز کامل شد 🎉');
+        try { const ctx = new AudioContext(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.3); } catch {}
+        saveState();
+      }
+    }, 1000);
+  }
+}
+function resetTimer() { setTimerPreset(currentPreset); }
+function addStudySession() {
+  const subject = document.getElementById('s-subject').value.trim();
+  const mins = Number(document.getElementById('s-mins').value) || 0;
+  if (!subject || mins <= 0) return toast('نام درس و مدت زمان را درست وارد کنید');
+  state.study.unshift({ id: Date.now(), subject, type: document.getElementById('s-type').value, mins, date: todayStr() });
+  document.getElementById('s-subject').value = '';
+  logAct(`ثبت ${mins} دقیقه مطالعه ${subject}`); toast('جلسه مطالعه ثبت شد'); saveState();
+}
+
+// HABITS & GOALS
+function addHabit() {
+  const title = document.getElementById('h-title').value.trim();
+  if (!title) return;
+  state.habits.push({ id: Date.now(), title, streak: 0, lastDone: '' });
+  document.getElementById('h-title').value = ''; saveState();
+}
+function toggleHabit(id) {
+  const h = state.habits.find(x => x.id === id);
+  if (!h) return;
+  const t = todayStr();
+  if (h.lastDone === t) { h.lastDone = ''; h.streak = Math.max(0, h.streak - 1); }
+  else { h.lastDone = t; h.streak += 1; logAct('انجام عادت: ' + h.title); }
+  saveState();
+}
+function addGoal() {
+  const title = document.getElementById('g-title').value.trim();
+  if (!title) return;
+  state.goals.push({ id: Date.now(), title, type: document.getElementById('g-type').value, progress: Math.min(100, Math.max(0, Number(document.getElementById('g-progress').value) || 0)) });
+  document.getElementById('g-title').value = ''; saveState();
+}
+
+// NOTES
+function addNote() {
+  const title = document.getElementById('n-title').value.trim();
+  const body = document.getElementById('n-body').value.trim();
+  if (!title && !body) return toast('متن یادداشت خالی است');
+  state.notes.unshift({ id: Date.now(), title: title || 'بدون عنوان', cat: document.getElementById('n-cat').value.trim() || 'عمومی', body, pinned: false, date: todayStr() });
+  document.getElementById('n-title').value = ''; document.getElementById('n-body').value = '';
+  toast('یادداشت ذخیره شد'); saveState();
+}
+function pinNote(id) { const n = state.notes.find(x => x.id === id); if (n) { n.pinned = !n.pinned; saveState(); } }
+function delNote(id) { if (!confirm('حذف یادداشت؟')) return; state.notes = state.notes.filter(x => x.id !== id); saveState(); }
+
+// EVENTS
+function addEvent() {
+  const title = document.getElementById('e-title').value.trim();
+  if (!title) return;
+  state.events.unshift({ id: Date.now(), title, date: document.getElementById('e-date').value || todayStr(), time: document.getElementById('e-time').value || '--:--' });
+  document.getElementById('e-title').value = ''; saveState();
+}
+function delEvent(id) { state.events = state.events.filter(x => x.id !== id); saveState(); }
+
+// FINANCE
+function addTx() {
+  const title = document.getElementById('f-title').value.trim();
+  const amount = Number(document.getElementById('f-amount').value);
+  if (!title || !amount) return toast('شرح و مبلغ را وارد کنید');
+  state.txs.unshift({ id: Date.now(), title, amount, type: document.getElementById('f-type').value, cat: document.getElementById('f-cat').value.trim() || 'عمومی', date: todayStr() });
+  document.getElementById('f-title').value = ''; document.getElementById('f-amount').value = '';
+  toast('تراکنش ثبت شد'); saveState();
+}
+function delTx(id) { state.txs = state.txs.filter(x => x.id !== id); saveState(); }
+
+// BACKUP & DEMO
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `erfan-os-backup-${todayStr()}.json`;
+  a.click();
+  toast('فایل پشتیبان دانلود شد');
+}
+function importBackup(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (typeof parsed !== 'object') throw new Error();
+      state = { ...defaultState, ...parsed };
+      saveState(); toast('اطلاعات با موفقیت بازیابی شد');
+    } catch { toast('خطا: فایل پشتیبان نامعتبر است'); }
+  };
+  reader.readAsText(file);
+}
+function loadDemoData() {
+  state.tasks = [
+    { id: 1, title: 'مرور فصل اول شیمی', cat: 'درسی', prio: 'high', date: todayStr(), status: 'todo' },
+    { id: 2, title: 'حل تست‌های فیزیک', cat: 'درسی', prio: 'med', date: todayStr(), status: 'prog' },
+    { id: 3, title: 'مرتب‌سازی یادداشت‌ها', cat: 'شخصی', prio: 'low', date: todayStr(), status: 'done' }
+  ];
+  state.projects = [{ id: 1, title: 'راه‌اندازی ERFAN OS', desc: 'انتشار نسخه PWA روی GitHub Pages', progress: 85 }];
+  state.habits = [{ id: 1, title: '۳۰ دقیقه مطالعه عمیق', streak: 5, lastDone: todayStr() }, { id: 2, title: 'نوشیدن آب کافی', streak: 3, lastDone: '' }];
+  state.goals = [{ id: 1, title: 'افزایش ساعت مطالعه روزانه', type: 'کوتاه‌مدت', progress: 60 }];
+  state.notes = [{ id: 1, title: 'فرمول مهم', cat: 'شیمی', body: 'جرم اتمی میانگین بر اساس فراوانی ایزوتوپ‌ها', pinned: true, date: todayStr() }];
+  state.txs = [{ id: 1, title: 'درآمد نمونه', amount: 500000, type: 'income', cat: 'درآمد', date: todayStr() }];
+  logAct('بارگذاری داده‌های نمونه'); saveState(); toast('داده‌های نمونه بارگذاری شد');
+}
+function clearAllData() {
+  if (!confirm('آیا مطمئن هستید که می‌خواهید تمام اطلاعات پاک شوند؟')) return;
+  state = structuredClone(defaultState); saveState(); toast('همه اطلاعات پاک شدند');
+}
+
+// RENDER
+function renderAll() {
+  const done = state.tasks.filter(t => t.status === 'done').length;
+  const total = state.tasks.length;
+  document.getElementById('d-tasksDone').textContent = `${done} / ${total}`;
+  document.getElementById('d-tasksBar').style.width = total ? Math.round((done / total) * 100) + '%' : '0%';
+  document.getElementById('d-projects').textContent = state.projects.length;
+  const studyToday = state.study.filter(s => s.date === todayStr()).reduce((a, b) => a + b.mins, 0);
+  document.getElementById('d-study').textContent = studyToday;
+  document.getElementById('pomoCount').textContent = state.pomoCount || 0;
+
+  const inc = state.txs.filter(x => x.type === 'income').reduce((a, b) => a + b.amount, 0);
+  const exp = state.txs.filter(x => x.type === 'expense').reduce((a, b) => a + b.amount, 0);
+  const net = inc - exp;
+  document.getElementById('d-balance').textContent = net.toLocaleString('fa-IR');
+  document.getElementById('f-income').textContent = inc.toLocaleString('fa-IR');
+  document.getElementById('f-expense').textContent = exp.toLocaleString('fa-IR');
+  document.getElementById('f-net').textContent = net.toLocaleString('fa-IR');
+
+  // Kanban
+  const cols = { todo: '', prog: '', done: '' };
+  state.tasks.forEach(t => {
+    cols[t.status] += `<div class="list-item" style="flex-direction:column;align-items:flex-start">
+      <div style="width:100%;display:flex;justify-content:space-between"><strong>${t.title}</strong><span class="badge">${t.cat}</span></div>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+        ${t.status !== 'todo' ? `<button class="btn btn-sec btn-sm" onclick="moveTask(${t.id},'todo')">To Do</button>` : ''}
+        ${t.status !== 'prog' ? `<button class="btn btn-sec btn-sm" onclick="moveTask(${t.id},'prog')">در حال انجام</button>` : ''}
+        ${t.status !== 'done' ? `<button class="btn btn-primary btn-sm" onclick="moveTask(${t.id},'done')">تکمیل</button>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="delTask(${t.id})">حذف</button>
+      </div>
+    </div>`;
+  });
+  document.getElementById('k-todo').innerHTML = cols.todo || '<div class="empty">خالی</div>';
+  document.getElementById('k-prog').innerHTML = cols.prog || '<div class="empty">خالی</div>';
+  document.getElementById('k-done').innerHTML = cols.done || '<div class="empty">خالی</div>';
+
+  // Dashboard widgets
+  document.getElementById('d-urgentTasks').innerHTML = state.tasks.filter(t => t.status !== 'done').slice(0, 4).map(t => `<div class="list-item"><span>${t.title}</span><span class="badge">${t.cat}</span></div>`).join('') || '<div class="empty">وظیفه بازی وجود ندارد</div>';
+  document.getElementById('d-habitsList').innerHTML = state.habits.slice(0, 4).map(h => `<div class="list-item"><span>${h.title}</span><button class="btn btn-sm ${h.lastDone===todayStr()?'btn-primary':'btn-sec'}" onclick="toggleHabit(${h.id})">${h.lastDone===todayStr()?'✅ انجام شد':'انجام'}</button></div>`).join('') || '<div class="empty">عادتی ثبت نشده</div>';
+  document.getElementById('d-pinnedNotes').innerHTML = state.notes.filter(n => n.pinned).slice(0, 3).map(n => `<div class="list-item"><span>📌 ${n.title}</span><span class="badge pink">${n.cat}</span></div>`).join('') || '<div class="empty">یادداشت سنجاق‌شده‌ای نیست</div>';
+  document.getElementById('d-activity').innerHTML = state.activity.slice(0, 5).map(a => `<div class="list-item"><span>${a.msg}</span><small style="color:var(--text-sec)">${a.time}</small></div>`).join('') || '<div class="empty">هنوز فعالیتی ثبت نشده</div>';
+
+  // Projects
+  document.getElementById('projectsList').innerHTML = state.projects.map(p => `<div class="card"><h3>${p.title} <button class="btn btn-danger btn-sm" onclick="delProject(${p.id})">حذف</button></h3><p style="font-size:13px;color:var(--text-sec);margin-bottom:10px">${p.desc||''}</p><div style="display:flex;justify-content:space-between;font-size:12px"><span>پیشرفت</span><strong>${p.progress}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div></div>`).join('') || '<div class="empty">پروژه‌ای تعریف نشده</div>';
+
+  // Study
+  document.getElementById('studyList').innerHTML = state.study.slice(0, 8).map(s => `<div class="list-item"><div><strong>${s.subject}</strong><div style="font-size:11px;color:var(--text-sec)">${s.type} • ${s.date}</div></div><span class="badge green">${s.mins} دقیقه</span></div>`).join('') || '<div class="empty">جلسه‌ای ثبت نشده</div>';
+
+  // Habits & Goals
+  document.getElementById('habitsList').innerHTML = state.habits.map(h => `<div class="list-item"><div><strong>${h.title}</strong><div style="font-size:11px;color:var(--text-sec)">🔥 استمرار: ${h.streak} روز</div></div><button class="btn btn-sm ${h.lastDone===todayStr()?'btn-primary':'btn-sec'}" onclick="toggleHabit(${h.id})">${h.lastDone===todayStr()?'✅':'تیک'}</button></div>`).join('') || '<div class="empty">عادتی وجود ندارد</div>';
+  document.getElementById('goalsList').innerHTML = state.goals.map(g => `<div class="list-item" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between"><strong>${g.title}</strong><span class="badge">${g.type} • ${g.progress}%</span></div><div class="progress-bar"><div class="progress-fill" style="width:${g.progress}%"></div></div></div>`).join('') || '<div class="empty">هدفی وجود ندارد</div>';
+
+  // Notes
+  document.getElementById('notesList').innerHTML = state.notes.map(n => `<div class="card ${n.pinned?'note-pin':''}"><h3>${n.pinned?'📌 ':''}${n.title} <div style="display:flex;gap:4px"><button class="btn btn-sec btn-sm" onclick="pinNote(${n.id})">📌</button><button class="btn btn-danger btn-sm" onclick="delNote(${n.id})">×</button></div></h3><p style="font-size:13px;color:var(--text-sec);white-space:pre-wrap">${n.body}</p><div style="margin-top:10px;font-size:11px;color:var(--text-sec)">${n.cat} • ${n.date}</div></div>`).join('') || '<div class="empty">یادداشتی ثبت نشده</div>';
+
+  // Events
+  document.getElementById('eventsList').innerHTML = state.events.map(e => `<div class="list-item"><div><strong>${e.title}</strong><div style="font-size:11px;color:var(--text-sec)">${e.date} ساعت ${e.time}</div></div><button class="btn btn-danger btn-sm" onclick="delEvent(${e.id})">حذف</button></div>`).join('') || '<div class="empty">رویدادی ثبت نشده</div>';
+
+  // Transactions
+  document.getElementById('txList').innerHTML = state.txs.map(x => `<div class="list-item"><div><strong>${x.title}</strong><div style="font-size:11px;color:var(--text-sec)">${x.cat} • ${x.date}</div></div><div style="display:flex;align-items:center;gap:8px"><strong style="color:${x.type==='income'?'var(--green)':'var(--danger)'}">${x.type==='income'?'+':'-'}${x.amount.toLocaleString('fa-IR')}</strong><button class="btn btn-danger btn-sm" onclick="delTx(${x.id})">×</button></div></div>`).join('') || '<div class="empty">تراکنشی ثبت نشده</div>';
+}
+
+renderAll();
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

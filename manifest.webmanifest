@@ -1,0 +1,26 @@
+{
+  "name": "ERFAN OS — Personal Command Center",
+  "short_name": "ERFAN OS",
+  "description": "سیستم مدیریت زندگی شخصی، مطالعه، اهداف، عادت‌ها، پروژه‌ها و امور مالی",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0E0E16",
+  "theme_color": "#0E0E16",
+  "orientation": "portrait-primary",
+  "dir": "rtl",
+  "lang": "fa",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
